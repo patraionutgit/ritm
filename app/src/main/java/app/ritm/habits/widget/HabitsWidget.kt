@@ -2,6 +2,8 @@ package app.ritm.habits.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -53,12 +55,13 @@ import java.time.LocalDate
 class HabitsWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val today = LocalDate.now()
-        val data = context.store.data.value
         val title = context.getString(R.string.today)
         val empty = context.getString(R.string.widget_empty)
         provideContent {
-            GlanceTheme { Content(data, today, title, empty) }
+            // While the widget's session is alive, provideGlance is not called again: an update
+            // only recomposes. So the data must be observed here, not read once above.
+            val data by context.store.data.collectAsState()
+            GlanceTheme { Content(data, LocalDate.now(), title, empty) }
         }
     }
 
