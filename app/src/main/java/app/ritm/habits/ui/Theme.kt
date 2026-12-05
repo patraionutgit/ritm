@@ -97,9 +97,9 @@ private val RitmTypography = Typography(
 )
 
 @Composable
-fun RitmTheme(content: @Composable () -> Unit) {
+fun RitmTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) Dark else Light,
+        colorScheme = if (dark) Dark else Light,
         typography = RitmTypography,
         content = content,
     )

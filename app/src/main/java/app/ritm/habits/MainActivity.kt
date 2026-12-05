@@ -3,7 +3,10 @@ package app.ritm.habits
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.content.Context
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -14,6 +17,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -35,6 +39,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.glance.appwidget.updateAll
+import app.ritm.habits.data.AppSettings
+import app.ritm.habits.data.ThemeMode
+import app.ritm.habits.reminders.Reminders
+import app.ritm.habits.ui.SettingsScreen
+import app.ritm.habits.widget.HabitsWidget
 import app.ritm.habits.ui.DetailScreen
 import app.ritm.habits.ui.EditorScreen
 import app.ritm.habits.ui.HabitColors
@@ -46,25 +56,51 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class MainActivity : ComponentActivity() {
+
+    // The app language is the one chosen in Settings (English by default), not the phone's.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppSettings.localized(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            RitmTheme { RitmRoot() }
+            val theme by settings.theme.collectAsStateWithLifecycle()
+            val dark = when (theme) {
+                ThemeMode.System -> isSystemInDarkTheme()
+                ThemeMode.Light -> false
+                ThemeMode.Dark -> true
+            }
+            // System bar icons follow the app theme, not the phone's.
+            LaunchedEffect(dark) {
+                val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+            RitmTheme(dark) {
+                RitmRoot(onLanguageChanged = {
+                    // New resources for the activity; the widget and the notification channel follow too.
+                    Reminders.createChannel(this)
+                    (application as RitmApp).scope.launch { HabitsWidget().updateAll(applicationContext) }
+                    recreate()
+                })
+            }
         }
     }
 }
 
 /**
- * Navigation without a library: two tabs (Today, Stats) and, on top of them,
- * the detail of one habit or the editor. The back button closes the top screen.
+ * Navigation without a library: two tabs (Journal, Stats) and, on top of them, the detail
+ * of one activity, the editor or the settings. The back button closes the top screen.
  * Screens are kept as strings so they survive rotation.
  */
 @Composable
-private fun RitmRoot() {
+private fun RitmRoot(onLanguageChanged: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val store = context.store
+    val settings = context.settings
     val data by store.data.collectAsStateWithLifecycle()
+    val theme by settings.theme.collectAsStateWithLifecycle()
+    val language by settings.language.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
     var today by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
@@ -162,12 +198,27 @@ private fun RitmRoot() {
                     onToggle = { habit, date -> scope.launch { store.toggle(habit.id, date) } },
                     onOpen = { overlay = "detail:${it.id}" },
                     onAdd = { openEditor("new") },
+                    onSettings = { overlay = SETTINGS },
                     contentPadding = padding,
                 )
                 screen == "tab:$TAB_STATS" -> StatsScreen(
                     data = data,
                     today = todayDate,
                     onOpen = { overlay = "detail:${it.id}" },
+                    onSettings = { overlay = SETTINGS },
+                    contentPadding = padding,
+                )
+                screen == SETTINGS -> SettingsScreen(
+                    theme = theme,
+                    language = language,
+                    onTheme = settings::setTheme,
+                    onLanguage = {
+                        if (it != language) {
+                            settings.setLanguage(it)
+                            onLanguageChanged()
+                        }
+                    },
+                    onBack = { overlay = "" },
                     contentPadding = padding,
                 )
                 screen.startsWith("detail:") -> {
@@ -213,3 +264,4 @@ private fun RitmRoot() {
 
 private const val TAB_TODAY = "today"
 private const val TAB_STATS = "stats"
+private const val SETTINGS = "settings"

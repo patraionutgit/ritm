@@ -51,10 +51,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    androidResources {
-        // The language list for choosing the app language in Android 13+ settings.
-        generateLocaleConfig = true
-    }
     buildFeatures {
         compose = true
     }

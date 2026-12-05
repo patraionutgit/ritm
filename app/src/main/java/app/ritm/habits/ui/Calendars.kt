@@ -44,7 +44,7 @@ import java.util.Locale
 @Composable
 fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
 
-/** "L", "M", … — the narrow weekday names in the app language, Monday first. */
+/** "M", "T", … — the narrow weekday names in the app language, Monday first. */
 @Composable
 fun weekdayLetters(): List<String> {
     val locale = currentLocale()

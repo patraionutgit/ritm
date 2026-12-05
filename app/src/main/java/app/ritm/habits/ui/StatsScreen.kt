@@ -38,7 +38,7 @@ import java.time.format.DateTimeFormatter
  * the last weeks as a heatmap and as bars, and how often each activity was done.
  */
 @Composable
-fun StatsScreen(data: HabitsData, today: LocalDate, onOpen: (Habit) -> Unit, contentPadding: PaddingValues) {
+fun StatsScreen(data: HabitsData, today: LocalDate, onOpen: (Habit) -> Unit, onSettings: () -> Unit, contentPadding: PaddingValues) {
     val monday = Stats.weekStart(today)
     val monthStart = today.withDayOfMonth(1)
     val primary = MaterialTheme.colorScheme.primary
@@ -53,7 +53,7 @@ fun StatsScreen(data: HabitsData, today: LocalDate, onOpen: (Habit) -> Unit, con
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Text(stringResource(R.string.stats), style = MaterialTheme.typography.displaySmall) }
+        item { PageHeader(stringResource(R.string.stats), onSettings) }
         if (data.habits.isEmpty()) {
             item {
                 EmptyMessage("📊", stringResource(R.string.stats_empty_title), stringResource(R.string.stats_empty_text), Modifier.fillMaxWidth())

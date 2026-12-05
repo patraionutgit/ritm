@@ -45,6 +45,7 @@ fun HomeScreen(
     onToggle: (Habit, LocalDate) -> Unit,
     onOpen: (Habit) -> Unit,
     onAdd: () -> Unit,
+    onSettings: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     LazyColumn(
@@ -57,6 +58,7 @@ fun HomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        item { PageHeader(stringResource(R.string.app_name), onSettings, Modifier.padding(start = 4.dp)) }
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 10.dp)) {

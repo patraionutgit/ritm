@@ -17,6 +17,7 @@ import androidx.core.content.edit
 import androidx.glance.appwidget.updateAll
 import app.ritm.habits.MainActivity
 import app.ritm.habits.R
+import app.ritm.habits.data.AppSettings
 import app.ritm.habits.domain.Habit
 import app.ritm.habits.domain.HabitsData
 import app.ritm.habits.store
@@ -46,7 +47,7 @@ object Reminders {
     const val EXTRA_HABIT = "habit"
 
     fun createChannel(context: Context) {
-        val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.channel_reminders), NotificationManager.IMPORTANCE_DEFAULT)
+        val channel = NotificationChannel(CHANNEL_ID, AppSettings.localized(context).getString(R.string.channel_reminders), NotificationManager.IMPORTANCE_DEFAULT)
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
@@ -103,6 +104,7 @@ object Reminders {
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
         val id = habit.id.hashCode()
+        val texts = AppSettings.localized(context)
         val open = PendingIntent.getActivity(
             context,
             id,
@@ -118,10 +120,10 @@ object Reminders {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("${habit.emoji} ${habit.name}")
-            .setContentText(context.getString(R.string.reminder_text))
+            .setContentText(texts.getString(R.string.reminder_text))
             .setContentIntent(open)
             .setAutoCancel(true)
-            .addAction(R.drawable.ic_check, context.getString(R.string.mark_done), done)
+            .addAction(R.drawable.ic_check, texts.getString(R.string.mark_done), done)
             .build()
         NotificationManagerCompat.from(context).notify(id, notification)
     }

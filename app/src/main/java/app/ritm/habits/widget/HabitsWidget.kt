@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -42,8 +43,10 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import app.ritm.habits.MainActivity
 import app.ritm.habits.R
+import app.ritm.habits.data.AppSettings
 import app.ritm.habits.domain.Habit
 import app.ritm.habits.domain.HabitsData
+import app.ritm.habits.settings
 import app.ritm.habits.store
 import java.time.LocalDate
 
@@ -54,13 +57,15 @@ import java.time.LocalDate
 class HabitsWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val title = context.getString(R.string.today)
-        val empty = context.getString(R.string.widget_empty)
         provideContent {
             // While the widget's session is alive, provideGlance is not called again: an update
-            // only recomposes. So the data must be observed here, not read once above.
+            // only recomposes. So the data and the language must be observed here.
             val data by context.store.data.collectAsState()
-            GlanceTheme { Content(data, LocalDate.now(), title, empty) }
+            val language by context.settings.language.collectAsState()
+            val texts = remember(language) { AppSettings.localized(context) }
+            GlanceTheme {
+                Content(data, LocalDate.now(), texts.getString(R.string.today), texts.getString(R.string.widget_empty))
+            }
         }
     }
 

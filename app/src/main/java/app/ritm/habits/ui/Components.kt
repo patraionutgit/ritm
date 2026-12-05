@@ -126,6 +126,17 @@ fun EmptyMessage(emoji: String, title: String, text: String, modifier: Modifier 
     }
 }
 
+/** A page title with the settings gear on the right. */
+@Composable
+fun PageHeader(title: String, onSettings: () -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+        androidx.compose.material3.IconButton(onClick = onSettings) {
+            Icon(painterResource(R.drawable.ic_settings), androidx.compose.ui.res.stringResource(R.string.settings))
+        }
+    }
+}
+
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Row(modifier.padding(top = 18.dp, bottom = 8.dp)) {

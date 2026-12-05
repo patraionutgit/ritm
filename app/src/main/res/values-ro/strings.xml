@@ -68,4 +68,13 @@
     <string name="widget_name">Ritm · Azi</string>
     <string name="widget_description">Bifează ce ai făcut azi, direct de pe ecranul principal.</string>
     <string name="widget_empty">Nicio activitate încă</string>
+
+    <!-- Settings -->
+    <string name="settings">Setări</string>
+    <string name="theme">Temă</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Luminoasă</string>
+    <string name="theme_dark">Întunecată</string>
+    <string name="language">Limbă</string>
+    <string name="version">Versiunea %1$s</string>
 </resources>
