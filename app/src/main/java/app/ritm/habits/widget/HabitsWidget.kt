@@ -44,12 +44,11 @@ import app.ritm.habits.MainActivity
 import app.ritm.habits.R
 import app.ritm.habits.domain.Habit
 import app.ritm.habits.domain.HabitsData
-import app.ritm.habits.domain.Stats
 import app.ritm.habits.store
 import java.time.LocalDate
 
 /**
- * The home screen widget: today's habits, each with a check circle that toggles it
+ * The home screen widget: all activities, each with a check circle that marks it done today
  * without opening the app. Colors follow the system (Material You on Android 12+).
  */
 class HabitsWidget : GlanceAppWidget() {
@@ -67,8 +66,7 @@ class HabitsWidget : GlanceAppWidget() {
 
     @Composable
     private fun Content(data: HabitsData, today: LocalDate, title: String, empty: String) {
-        val due = Stats.dueOn(data, today)
-        val done = due.count { data.isDone(it.id, today) }
+        val habits = data.habits
         Column(
             GlanceModifier
                 .fillMaxSize()
@@ -86,18 +84,12 @@ class HabitsWidget : GlanceAppWidget() {
                     style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface),
                     modifier = GlanceModifier.defaultWeight(),
                 )
-                if (due.isNotEmpty()) {
-                    Text(
-                        "$done/${due.size}",
-                        style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.primary),
-                    )
-                }
             }
             Spacer(GlanceModifier.height(8.dp))
             when {
-                due.isEmpty() -> Message(empty)
+                habits.isEmpty() -> Message(empty)
                 else -> LazyColumn(GlanceModifier.fillMaxSize()) {
-                    items(due, itemId = { it.id.hashCode().toLong() }) { habit ->
+                    items(habits, itemId = { it.id.hashCode().toLong() }) { habit ->
                         HabitItem(habit, data.isDone(habit.id, today))
                     }
                 }

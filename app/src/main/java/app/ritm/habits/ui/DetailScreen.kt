@@ -26,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.ritm.habits.R
@@ -56,7 +55,6 @@ fun DetailScreen(
     var monthText by rememberSaveable { mutableStateOf(YearMonth.from(today).toString()) }
     val month = YearMonth.parse(monthText)
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
-    val firstMonth = YearMonth.from(minOf(habit.created, done.minOrNull() ?: habit.created))
 
     Column(Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -87,22 +85,12 @@ fun DetailScreen(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile(
-                    "🔥 ${stats.currentStreak}",
-                    pluralStringResource(R.plurals.current_streak_label, stats.currentStreak),
-                    Modifier.weight(1f),
-                    color,
-                )
-                StatTile("🏆 ${stats.bestStreak}", stringResource(R.string.best_streak), Modifier.weight(1f), color)
+                StatTile(stats.thisWeek.toString(), stringResource(R.string.this_week), Modifier.weight(1f), color)
+                StatTile(stats.thisMonth.toString(), stringResource(R.string.this_month), Modifier.weight(1f), color)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile(stats.totalDone.toString(), stringResource(R.string.total_done), Modifier.weight(1f), color)
-                StatTile(
-                    stats.rate30?.let { "${(it * 100).toInt()}%" } ?: "–",
-                    stringResource(R.string.rate_30_days),
-                    Modifier.weight(1f),
-                    color,
-                )
+                StatTile(stats.total.toString(), stringResource(R.string.total_done), Modifier.weight(1f), color)
+                StatTile(lastDoneText(stats.lastDone, today), stringResource(R.string.last_time), Modifier.weight(1f), color)
             }
 
             Card(Modifier.fillMaxWidth()) {
@@ -112,10 +100,8 @@ fun DetailScreen(
                         today = today,
                         color = color,
                         isDone = { it in done },
-                        isScheduled = { habit.isScheduledOn(it) && !it.isBefore(habit.created) },
                         onToggle = onToggle,
                         onMonthChange = { monthText = it.toString() },
-                        canGoBack = month > firstMonth,
                     )
                     Text(
                         stringResource(R.string.calendar_hint),
@@ -130,13 +116,7 @@ fun DetailScreen(
                 Column(Modifier.padding(14.dp)) {
                     Text(stringResource(R.string.last_weeks), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(10.dp))
-                    Heatmap(weeks = 17, today = today, color = color, score = { date ->
-                        when {
-                            date in done -> 1f
-                            date.isBefore(habit.created) || !habit.isScheduledOn(date) -> null
-                            else -> 0f
-                        }
-                    })
+                    Heatmap(weeks = 17, today = today, color = color, score = { if (it in done) 1f else 0f })
                 }
             }
         }

@@ -7,48 +7,41 @@ import java.time.LocalDate
 
 class StatsTest {
 
-    // 2026-12-07 is a Monday.
-    private val monday = LocalDate.of(2026, 12, 7)
-    private fun habit(days: Set<Int> = Habit.ALL_DAYS, created: LocalDate = monday.minusDays(30)) =
-        Habit(id = "h", name = "Test", emoji = "💧", color = 0, days = days, createdAt = created.toString())
+    // 2026-12-09 is a Wednesday.
+    private val today = LocalDate.of(2026, 12, 9)
+    private fun habit(id: String = "h") =
+        Habit(id = id, name = "Gym", emoji = "🏋️", color = 0, createdAt = "2026-10-01")
 
-    private fun dates(vararg offsets: Long) = offsets.map { monday.plusDays(it) }.toSet()
+    private fun data(vararg checks: Pair<String, List<LocalDate>>) = HabitsData(
+        habits = checks.map { habit(it.first) },
+        checks = checks.associate { (id, dates) -> id to dates.map(LocalDate::toString).toSet() },
+    )
 
     @Test
-    fun `today not done yet does not break the streak`() {
-        val done = dates(-3, -2, -1)
-        assertEquals(3, Stats.currentStreak(habit(), done, monday))
-        assertEquals(4, Stats.currentStreak(habit(), done + monday, monday))
+    fun `counts the week from Monday and the month from the 1st`() {
+        val d = data("h" to listOf(today, today.minusDays(2), today.minusDays(3), today.minusDays(9)))
+        val stats = Stats.forHabit(habit(), d, today)
+        assertEquals(2, stats.thisWeek) // Monday 7 and Wednesday 9; Sunday 6 is last week.
+        assertEquals(3, stats.thisMonth) // 9, 7, 6; November 30 is last month.
+        assertEquals(4, stats.total)
+        assertEquals(today, stats.lastDone)
     }
 
     @Test
-    fun `a missed scheduled day breaks the streak`() {
-        val done = dates(-4, -3, -1)
-        assertEquals(1, Stats.currentStreak(habit(), done, monday))
-        assertEquals(2, Stats.bestStreak(habit(), done, monday))
+    fun `future dates are not counted`() {
+        val d = data("h" to listOf(today.plusDays(1)))
+        val stats = Stats.forHabit(habit(), d, today)
+        assertEquals(0, stats.total)
+        assertNull(stats.lastDone)
     }
 
     @Test
-    fun `unscheduled days are skipped`() {
-        // Weekdays only: Friday done, weekend skipped, Monday done.
-        val weekdays = habit(days = setOf(1, 2, 3, 4, 5))
-        val done = dates(-4, -3) + monday
-        assertEquals(3, Stats.currentStreak(weekdays, done, monday))
-    }
-
-    @Test
-    fun `rate counts only scheduled days since creation`() {
-        val new = habit(created = monday.minusDays(3))
-        val done = dates(-3, -1)
-        assertEquals(2f / 3f, Stats.rate(new, done, monday)!!, 0.001f)
-        assertNull(Stats.rate(habit(created = monday), emptySet(), monday))
-    }
-
-    @Test
-    fun `day score is the share of due habits done`() {
-        val a = habit().copy(id = "a")
-        val b = habit().copy(id = "b")
-        val data = HabitsData(listOf(a, b), mapOf("a" to setOf(monday.toString())))
-        assertEquals(0.5f, Stats.dayScore(data, monday)!!, 0.001f)
+    fun `active days and day fullness`() {
+        val d = data("a" to listOf(today, today.minusDays(1)), "b" to listOf(today))
+        assertEquals(2, Stats.activeDays(d, today.minusDays(6), today))
+        assertEquals(3, Stats.checksBetween(d, today.minusDays(6), today))
+        assertEquals(1f, Stats.dayFullness(d, today), 0.001f)
+        assertEquals(0.5f, Stats.dayFullness(d, today.minusDays(1)), 0.001f)
+        assertEquals(listOf("a", "b"), Stats.doneOn(d, today).map { it.id })
     }
 }

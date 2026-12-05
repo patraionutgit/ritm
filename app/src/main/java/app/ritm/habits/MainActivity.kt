@@ -40,9 +40,10 @@ import app.ritm.habits.ui.EditorScreen
 import app.ritm.habits.ui.HabitColors
 import app.ritm.habits.ui.RitmTheme
 import app.ritm.habits.ui.StatsScreen
-import app.ritm.habits.ui.TodayScreen
+import app.ritm.habits.ui.HomeScreen
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.YearMonth
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,6 +69,8 @@ private fun RitmRoot() {
 
     var today by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
     var selected by rememberSaveable { mutableStateOf(today) }
+    // The month shown by the home calendar, "2026-12".
+    var month by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     var tab by rememberSaveable { mutableStateOf(TAB_TODAY) }
     // "" = no overlay; "detail:<id>", "edit:<id>" or "new".
     var overlay by rememberSaveable { mutableStateOf("") }
@@ -78,7 +81,10 @@ private fun RitmRoot() {
     LifecycleResumeEffect(Unit) {
         val now = LocalDate.now().toString()
         if (now != today) {
-            if (selected == today) selected = now
+            if (selected == today) {
+                selected = now
+                month = YearMonth.from(LocalDate.parse(now)).toString()
+            }
             today = now
         }
         onPauseOrDispose { }
@@ -115,7 +121,7 @@ private fun RitmRoot() {
                         selected = tab == TAB_TODAY,
                         onClick = { tab = TAB_TODAY },
                         icon = { Icon(painterResource(R.drawable.ic_today), null) },
-                        label = { Text(stringResource(R.string.today)) },
+                        label = { Text(stringResource(R.string.journal)) },
                     )
                     NavigationBarItem(
                         selected = tab == TAB_STATS,
@@ -146,11 +152,13 @@ private fun RitmRoot() {
             label = "screen",
         ) { screen ->
             when {
-                screen == "tab:$TAB_TODAY" -> TodayScreen(
+                screen == "tab:$TAB_TODAY" -> HomeScreen(
                     data = data,
                     today = todayDate,
                     selected = LocalDate.parse(selected),
+                    month = YearMonth.parse(month),
                     onSelect = { selected = it.toString() },
+                    onMonthChange = { month = it.toString() },
                     onToggle = { habit, date -> scope.launch { store.toggle(habit.id, date) } },
                     onOpen = { overlay = "detail:${it.id}" },
                     onAdd = { openEditor("new") },

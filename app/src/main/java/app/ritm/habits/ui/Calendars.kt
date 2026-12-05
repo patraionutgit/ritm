@@ -113,8 +113,8 @@ fun Heatmap(weeks: Int, today: LocalDate, color: Color, score: (LocalDate) -> Fl
 }
 
 /**
- * One month of one habit: done days filled with [color], today outlined, days not
- * scheduled faded. Past days and today can be toggled; future days can't.
+ * One month of one activity: done days filled with [color], today outlined.
+ * Past days and today can be toggled; future days can't.
  */
 @Composable
 fun MonthCalendar(
@@ -122,10 +122,8 @@ fun MonthCalendar(
     today: LocalDate,
     color: Color,
     isDone: (LocalDate) -> Boolean,
-    isScheduled: (LocalDate) -> Boolean,
     onToggle: (LocalDate) -> Unit,
     onMonthChange: (YearMonth) -> Unit,
-    canGoBack: Boolean,
 ) {
     val locale = currentLocale()
     Column {
@@ -136,7 +134,7 @@ fun MonthCalendar(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = { onMonthChange(month.minusMonths(1)) }, enabled = canGoBack) {
+            IconButton(onClick = { onMonthChange(month.minusMonths(1)) }) {
                 Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.previous_month))
             }
             IconButton(onClick = { onMonthChange(month.plusMonths(1)) }, enabled = month < YearMonth.from(today)) {
@@ -166,7 +164,67 @@ fun MonthCalendar(
                     Box(Modifier.weight(1f).aspectRatio(1f).padding(3.dp), contentAlignment = Alignment.Center) {
                         if (index in 0 until month.lengthOfMonth()) {
                             val date = first.plusDays(index.toLong())
-                            DayCell(date, today, color, isDone(date), isScheduled(date), onToggle)
+                            DayCell(date, today, color, isDone(date), onToggle)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The home calendar: each day shows a colored dot per activity done (up to 4), the selected
+ * day is filled, today is outlined. Tapping a day selects it; future days can't be selected.
+ */
+@Composable
+fun JournalCalendar(
+    month: YearMonth,
+    today: LocalDate,
+    selected: LocalDate,
+    dots: (LocalDate) -> List<Color>,
+    onSelect: (LocalDate) -> Unit,
+    onMonthChange: (YearMonth) -> Unit,
+) {
+    val locale = currentLocale()
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) } +
+                    " " + month.year,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = { onMonthChange(month.minusMonths(1)) }) {
+                Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.previous_month))
+            }
+            IconButton(onClick = { onMonthChange(month.plusMonths(1)) }, enabled = month < YearMonth.from(today)) {
+                Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.next_month))
+            }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            weekdayLetters().forEach {
+                Text(
+                    it,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        val first = month.atDay(1)
+        val offset = first.dayOfWeek.value - 1
+        val rows = (offset + month.lengthOfMonth() + 6) / 7
+        for (r in 0 until rows) {
+            Row(Modifier.fillMaxWidth()) {
+                for (c in 0 until 7) {
+                    val index = r * 7 + c - offset
+                    Box(Modifier.weight(1f).padding(vertical = 3.dp), contentAlignment = Alignment.Center) {
+                        if (index in 0 until month.lengthOfMonth()) {
+                            val date = first.plusDays(index.toLong())
+                            JournalDay(date, today, date == selected, dots(date), onSelect)
                         }
                     }
                 }
@@ -176,19 +234,55 @@ fun MonthCalendar(
 }
 
 @Composable
-private fun DayCell(date: LocalDate, today: LocalDate, color: Color, done: Boolean, scheduled: Boolean, onToggle: (LocalDate) -> Unit) {
+private fun JournalDay(date: LocalDate, today: LocalDate, selected: Boolean, dots: List<Color>, onSelect: (LocalDate) -> Unit) {
+    val future = date.isAfter(today)
+    val primary = MaterialTheme.colorScheme.primary
+    Column(
+        Modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(enabled = !future) { onSelect(date) }
+            .padding(horizontal = 4.dp, vertical = 3.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(if (selected) primary else Color.Transparent)
+                .then(if (date == today && !selected) Modifier.border(2.dp, primary, CircleShape) else Modifier),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                date.dayOfMonth.toString(),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (selected || date == today) FontWeight.Bold else FontWeight.Normal,
+                color = when {
+                    selected -> MaterialTheme.colorScheme.onPrimary
+                    future -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                    else -> MaterialTheme.colorScheme.onSurface
+                },
+            )
+        }
+        Spacer(Modifier.height(3.dp))
+        Row(Modifier.height(6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            dots.take(4).forEach { Box(Modifier.size(6.dp).clip(CircleShape).background(it)) }
+        }
+    }
+}
+
+@Composable
+private fun DayCell(date: LocalDate, today: LocalDate, color: Color, done: Boolean, onToggle: (LocalDate) -> Unit) {
     val future = date.isAfter(today)
     val textColor = when {
         done -> Color.White
         future -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
-        !scheduled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
         else -> MaterialTheme.colorScheme.onSurface
     }
     Box(
         Modifier
             .size(38.dp)
             .clip(CircleShape)
-            .background(if (done) color else if (!future && scheduled) color.copy(alpha = 0.10f) else Color.Transparent)
+            .background(if (done) color else Color.Transparent)
             .then(if (date == today) Modifier.border(2.dp, color, CircleShape) else Modifier)
             .clickable(enabled = !future) { onToggle(date) },
         contentAlignment = Alignment.Center,
