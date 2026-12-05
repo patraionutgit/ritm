@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ritm</string>
+
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="stats">Stats</string>
+    <string name="back">Back</string>
+    <string name="save">Save</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+
+    <string name="empty_title">Start a new rhythm</string>
+    <string name="empty_text">Add a habit you want to build, then check it off every day.</string>
+    <string name="add_first_habit">Add your first habit</string>
+    <string name="nothing_due">Nothing scheduled for this day. Enjoy the break!</string>
+    <string name="not_scheduled_section">Not scheduled today</string>
+    <string name="done_of_total">%1$d of %2$d done</string>
+    <string name="motivation_all_done">All done. Great job! 🎉</string>
+    <string name="motivation_start">A fresh day. Start with the easiest one.</string>
+    <string name="motivation_almost">More than halfway there.</string>
+    <string name="motivation_keep_going">Every check counts. Keep going.</string>
+    <plurals name="streak_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <string name="new_habit">New habit</string>
+    <string name="edit_habit">Edit habit</string>
+    <string name="habit_name">Name</string>
+    <string name="habit_name_hint">e.g. Drink water</string>
+    <string name="icon">Icon</string>
+    <string name="color">Color</string>
+    <string name="repeat">Repeat</string>
+    <string name="every_day">Every day</string>
+    <string name="weekdays">Weekdays</string>
+    <string name="weekend">Weekend</string>
+    <string name="pick_one_day">Pick at least one day.</string>
+    <string name="reminder">Reminder</string>
+    <string name="daily_reminder">Remind me</string>
+    <string name="reminder_off">Off</string>
+
+    <plurals name="current_streak_label">
+        <item quantity="one">Current streak (day)</item>
+        <item quantity="other">Current streak (days)</item>
+    </plurals>
+    <string name="best_streak">Best streak</string>
+    <string name="total_done">Times done</string>
+    <string name="rate_30_days">Last 30 days</string>
+    <string name="calendar_hint">Tap a day to mark it done or undo it.</string>
+    <string name="last_weeks">Last weeks</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="delete_title">Delete “%1$s”?</string>
+    <string name="delete_text">The habit and its whole history will be deleted. This can\'t be undone.</string>
+
+    <string name="stats_empty_title">No stats yet</string>
+    <string name="stats_empty_text">Add a habit and check it off; your progress shows up here.</string>
+    <string name="this_week">This week</string>
+    <string name="last_30_days">Last 30 days</string>
+    <string name="top_streak">Top streak</string>
+    <string name="all_habits_heatmap">All habits</string>
+    <string name="weekly_progress">Week by week</string>
+    <string name="per_habit">Per habit</string>
+    <string name="streak_summary">Streak %1$d · best %2$d</string>
+
+    <string name="channel_reminders">Habit reminders</string>
+    <string name="reminder_text">Time for your habit. Tap “Done” when it\'s finished.</string>
+    <string name="mark_done">Done</string>
+
+    <string name="widget_name">Ritm · Today</string>
+    <string name="widget_description">Check off today\'s habits from the home screen.</string>
+    <string name="widget_empty">Nothing for today</string>
+</resources>
